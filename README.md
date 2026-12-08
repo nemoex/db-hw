@@ -109,5 +109,89 @@ erDiagram
 ### Нарушение нормальных форм
 Все таблицы приведены к 3НФ, за исключением описанных выше денормализованных полей `available_rooms` и `total_price`, которые оставлены ради скорости чтения.
 
+## Структура проекта
+
+```
+cmd/server/main.go         — точка входа: чтение флагов и переменных окружения, запуск http-сервера
+internal/db/db.go          — подключение к PostgreSQL через пул соединений pgx
+internal/models/models.go  — структуры сущностей и тип Date для колонок типа DATE
+internal/handlers/         — роутер и обработчики CRUD по каждой сущности
+migrations/                — sql-миграции golang-migrate (up и down)
+api.txt                    — описание REST API
+Makefile                   — накат и откат миграций, запуск сервера
+```
+
 ## Для запуска проекта нужно:
+
+### 1. Поднять PostgreSQL
+
+Локальный сервер или docker-контейнер с теми же параметрами:
+
+```bash
+docker run -d --name hotel-postgres \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=hotel_db \
+  -p 5432:5432 \
+  postgres:16
+```
+
+### 2. Накатить миграции
+
+Нужен [golang-migrate](https://github.com/golang-migrate/migrate):
+
+```bash
+go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
+```
+
+Бинарник `migrate` ставится в `$(go env GOPATH)/bin`, эту папку нужно добавить в `PATH`.
+
+Строка подключения к БД задаётся переменной `DATABASE` (по умолчанию `postgres://postgres:postgres@localhost:5432/hotel_db?sslmode=disable`):
+
+```bash
+make dbu    # накатить все миграции
+make dbd    # откатить последнюю миграцию (повторный запуск откатит предыдущую)
+```
+
+Свои параметры БД можно передать так:
+
+```bash
+make dbu DATABASE="postgres://user:password@localhost:5432/dbname?sslmode=disable"
+```
+
+### 3. Запустить сервер
+
+Через make (использует ту же переменную `DATABASE`):
+
+```bash
+make run
+```
+
+Или напрямую, передав настройки флагом или переменными окружения:
+
+```bash
+go run ./cmd/server -dsn "postgres://postgres:postgres@localhost:5432/hotel_db?sslmode=disable"
+go run ./cmd/server -dsn "postgres://..." -addr ":9090"
+
+DATABASE_URL="postgres://..." APP_ADDR=":8080" go run ./cmd/server
+```
+
+Параметры запуска:
+
+Флаг: `-dsn`  | Переменная окружения: `DATABASE_URL` | —       | Назначение: строка подключения к PostgreSQL
+
+Флаг: `-addr` | Переменная окружения: `APP_ADDR`     | `:8080` | Назначение: адрес http-сервера
+
+### 4. Проверить, что всё работает
+
+```bash
+curl -i -X POST localhost:8080/users \
+  -d '{"fullName":"Иван Петров","email":"ivan@example.com","phone":"+7 900 000-00-00"}'
+
+curl -i localhost:8080/users/1
+
+curl -i -X PATCH localhost:8080/users/1 -d '{"phone":"+7 900 111-11-11"}'
+
+curl -i -X DELETE localhost:8080/users/1
+```
 

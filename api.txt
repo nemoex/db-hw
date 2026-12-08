@@ -67,3 +67,10 @@ POST   /booking-items     -> {"id": int, "bookingId": int, "hotelRoomTypeId": in
 GET    /booking-items/:id -> {"id": int, "bookingId": int, "hotelRoomTypeId": int, "quantity": int, "priceForStay": number}
 PATCH  /booking-items/:id -> {"id": int, "bookingId": int, "hotelRoomTypeId": int, "quantity": int, "priceForStay": number} {"quantity": int, "priceForStay": number}
 DELETE /booking-items/:id -> {"status": "deleted"}
+
+3. Ошибки
+
+Любой рут при ошибке возвращает json {"error": "текст"}:
+400 — неверный формат запроса: невалидный json, нечисловой или неположительный id, дата не в формате YYYY-MM-DD, нарушение ограничений БД (уникальность, внешний ключ, CHECK);
+404 — строки с переданным идентификатором в БД нет;
+500 — любая другая ошибка.
