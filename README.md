@@ -143,9 +143,10 @@ docker run -d --name hotel-postgres \
 
 ```bash
 go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
-```
 
-Бинарник `migrate` ставится в `$(go env GOPATH)/bin`, эту папку нужно добавить в `PATH`.
+export PATH="$PATH:$(go env GOPATH)/bin"
+migrate -version
+```
 
 Строка подключения к БД задаётся переменной `DATABASE` (по умолчанию `postgres://postgres:postgres@localhost:5432/hotel_db?sslmode=disable`):
 
