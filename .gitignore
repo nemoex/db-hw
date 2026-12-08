@@ -1,0 +1,10 @@
+# Go binaries
+/server
+*.exe
+*.out
+
+# Env & IDE
+.env
+.idea/
+.vscode/
+.DS_Store
