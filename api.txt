@@ -1,0 +1,69 @@
+Формат описания рута:
+МЕТОД HTTP /our/http/route?queryParameter1=wow -> {json, который возвращаем} {json body, которое передаём}
+
+1. Функциональные руты (под требования сервиса)
+
+Поиск отелей (название, город, оценки, наличие номеров на даты, макс. цена самого дешёвого номера):
+GET /hotels/search?name=string&city=string&minRating=number&checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&maxMinPrice=number -> [{"id": int, "name": "string", "city": "string", "address": "string", "rating": number, "minPrice": number}]
+
+Карточка отеля (описание, адрес, существующие виды номеров):
+GET /hotels/:hotelId/card -> {"id": int, "name": "string", "city": "string", "address": "string", "description": "string", "rating": number, "roomTypes": [{"hotelRoomTypeId": int, "name": "string", "capacity": int, "totalRooms": int}]}
+
+Доступные виды номеров, их количество и стоимость в отеле на дату (опционально фильтр по roomTypeId):
+GET /hotels/:hotelId/availability?date=YYYY-MM-DD&roomTypeId=int -> [{"hotelRoomTypeId": int, "roomTypeName": "string", "capacity": int, "availableRooms": int, "price": number}]
+
+(Опционально) Поиск номеров определённого типа на дату среди всех отелей:
+GET /room-types/:roomTypeId/availability?date=YYYY-MM-DD&city=string -> [{"hotelId": int, "hotelName": "string", "city": "string", "availableRooms": int, "price": number}]
+
+Забронировать один или несколько номеров в отеле (оплата кэшем по прибытии):
+POST /bookings/reserve -> {"bookingId": int, "status": "confirmed", "totalPrice": number} {"userId": int, "checkInDate": "YYYY-MM-DD", "checkOutDate": "YYYY-MM-DD", "items": [{"hotelRoomTypeId": int, "quantity": int}]}
+
+Просмотр своих броней:
+GET /users/:userId/bookings -> [{"id": int, "checkInDate": "YYYY-MM-DD", "checkOutDate": "YYYY-MM-DD", "status": "string", "totalPrice": number, "items": [{"hotelRoomTypeId": int, "quantity": int, "priceForStay": number}]}]
+
+Отмена брони:
+POST /bookings/:bookingId/cancel -> {"id": int, "status": "cancelled"}
+
+2. CRUD-руты для основных сущностей (ДЗ-1)
+
+Users:
+POST   /users     -> {"id": int, "fullName": "string", "email": "string", "phone": "string", "createdAt": "string"} {"fullName": "string", "email": "string", "phone": "string"}
+GET    /users/:id -> {"id": int, "fullName": "string", "email": "string", "phone": "string", "createdAt": "string"}
+PATCH  /users/:id -> {"id": int, "fullName": "string", "email": "string", "phone": "string", "createdAt": "string"} {"fullName": "string", "email": "string", "phone": "string"}
+DELETE /users/:id -> {"status": "deleted"}
+
+Hotels:
+POST   /hotels     -> {"id": int, "name": "string", "city": "string", "address": "string", "description": "string", "rating": number, "createdAt": "string"} {"name": "string", "city": "string", "address": "string", "description": "string", "rating": number}
+GET    /hotels/:id -> {"id": int, "name": "string", "city": "string", "address": "string", "description": "string", "rating": number, "createdAt": "string"}
+PATCH  /hotels/:id -> {"id": int, "name": "string", "city": "string", "address": "string", "description": "string", "rating": number, "createdAt": "string"} {"name": "string", "city": "string", "address": "string", "description": "string", "rating": number}
+DELETE /hotels/:id -> {"status": "deleted"}
+
+RoomTypes:
+POST   /room-types     -> {"id": int, "name": "string", "capacity": int, "description": "string"} {"name": "string", "capacity": int, "description": "string"}
+GET    /room-types/:id -> {"id": int, "name": "string", "capacity": int, "description": "string"}
+PATCH  /room-types/:id -> {"id": int, "name": "string", "capacity": int, "description": "string"} {"name": "string", "capacity": int, "description": "string"}
+DELETE /room-types/:id -> {"status": "deleted"}
+
+HotelRoomTypes:
+POST   /hotel-room-types     -> {"id": int, "hotelId": int, "roomTypeId": int, "totalRooms": int} {"hotelId": int, "roomTypeId": int, "totalRooms": int}
+GET    /hotel-room-types/:id -> {"id": int, "hotelId": int, "roomTypeId": int, "totalRooms": int}
+PATCH  /hotel-room-types/:id -> {"id": int, "hotelId": int, "roomTypeId": int, "totalRooms": int} {"hotelId": int, "roomTypeId": int, "totalRooms": int}
+DELETE /hotel-room-types/:id -> {"status": "deleted"}
+
+RoomDailyInventory:
+POST   /inventory                            -> {"hotelRoomTypeId": int, "stayDate": "YYYY-MM-DD", "price": number, "availableRooms": int} {"hotelRoomTypeId": int, "stayDate": "YYYY-MM-DD", "price": number, "availableRooms": int}
+GET    /inventory/:hotelRoomTypeId/:stayDate -> {"hotelRoomTypeId": int, "stayDate": "YYYY-MM-DD", "price": number, "availableRooms": int}
+PATCH  /inventory/:hotelRoomTypeId/:stayDate -> {"hotelRoomTypeId": int, "stayDate": "YYYY-MM-DD", "price": number, "availableRooms": int} {"price": number, "availableRooms": int}
+DELETE /inventory/:hotelRoomTypeId/:stayDate -> {"status": "deleted"}
+
+Bookings:
+POST   /bookings     -> {"id": int, "userId": int, "checkInDate": "YYYY-MM-DD", "checkOutDate": "YYYY-MM-DD", "status": "string", "totalPrice": number, "createdAt": "string"} {"userId": int, "checkInDate": "YYYY-MM-DD", "checkOutDate": "YYYY-MM-DD", "status": "string", "totalPrice": number}
+GET    /bookings/:id -> {"id": int, "userId": int, "checkInDate": "YYYY-MM-DD", "checkOutDate": "YYYY-MM-DD", "status": "string", "totalPrice": number, "createdAt": "string"}
+PATCH  /bookings/:id -> {"id": int, "userId": int, "checkInDate": "YYYY-MM-DD", "checkOutDate": "YYYY-MM-DD", "status": "string", "totalPrice": number, "createdAt": "string"} {"checkInDate": "YYYY-MM-DD", "checkOutDate": "YYYY-MM-DD", "status": "string", "totalPrice": number}
+DELETE /bookings/:id -> {"status": "deleted"}
+
+BookingItems:
+POST   /booking-items     -> {"id": int, "bookingId": int, "hotelRoomTypeId": int, "quantity": int, "priceForStay": number} {"bookingId": int, "hotelRoomTypeId": int, "quantity": int, "priceForStay": number}
+GET    /booking-items/:id -> {"id": int, "bookingId": int, "hotelRoomTypeId": int, "quantity": int, "priceForStay": number}
+PATCH  /booking-items/:id -> {"id": int, "bookingId": int, "hotelRoomTypeId": int, "quantity": int, "priceForStay": number} {"quantity": int, "priceForStay": number}
+DELETE /booking-items/:id -> {"status": "deleted"}
